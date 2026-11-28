@@ -4,13 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tablets-devops-ea2"
-version = "2.0.0"
-description = "Continuidad de EA1: catálogo de tablets con BeautifulSoup y CI/CD"
+version = "3.0.0"
+description = "EA3: aplicación web de tablets y automatización con GitHub Actions"
 requires-python = ">=3.12"
 dependencies = ["beautifulsoup4==4.14.3", "pandas==3.0.1", "lxml==6.1.1"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+tablets_devops = ["web/*.js", "web/*.css"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

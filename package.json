@@ -1,0 +1,11 @@
+{
+  "name": "tablets-ea3-web-tests",
+  "version": "3.0.0",
+  "private": true,
+  "scripts": {
+    "test:web": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}
