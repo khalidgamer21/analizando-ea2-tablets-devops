@@ -57,11 +57,11 @@ def build_site(frame: pd.DataFrame, output: Path, commit: str = "local", run_url
 <section class="panel"><div class="section-heading"><div><h2>Explorar las referencias</h2><p>Filtra la tabla o descarga los datos completos.</p></div>
 <a class="button" href="catalogo_tablets.csv" download>Descargar CSV</a></div>
 <div class="filters"><label>Buscar<input id="search" type="search" placeholder="Nombre o SKU"></label>
-<label>Marca<select id="brand"><option value="">Todas las marcas</option>{options}</select></label>
-<label>Disponibilidad<select id="stock"><option value="">Todos los estados</option><option value="InStock">Disponible</option><option value="OutOfStock">Sin existencias</option></select></label>
+<label>Marca<select id="brand" aria-label="Marca"><option value="">Todas las marcas</option>{options}</select></label>
+<label>Disponibilidad<select id="stock" aria-label="Disponibilidad"><option value="">Todos los estados</option><option value="InStock">Disponible</option><option value="OutOfStock">Sin existencias</option></select></label>
 <label>Precio mínimo COP<input id="minimum" type="number" min="0" step="1" inputmode="numeric" placeholder="Desde"></label>
 <label>Precio máximo COP<input id="maximum" type="number" min="0" step="1" inputmode="numeric" placeholder="Hasta"></label>
-<label>Ordenar por precio<select id="sort"><option value="ascending">Menor primero</option><option value="descending">Mayor primero</option></select></label>
+<label>Ordenar por precio<select id="sort" aria-label="Ordenar por precio"><option value="ascending">Menor primero</option><option value="descending">Mayor primero</option></select></label>
 <button id="reset" type="button">Limpiar filtros</button></div>
 <p id="count" class="count" aria-live="polite">{len(frame)} referencias</p>
 <p id="price-error" class="filter-message" role="alert" hidden>El precio mínimo debe ser menor o igual al máximo.</p>
