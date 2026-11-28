@@ -1,102 +1,137 @@
-# Tablets DevOps · Evidencia de aprendizaje 2
+# Catálogo de tablets y automatización de la Unidad 3
 
 [![CI y despliegue](https://github.com/khalidgamer21/analizando-ea2-tablets-devops/actions/workflows/cicd.yml/badge.svg)](https://github.com/khalidgamer21/analizando-ea2-tablets-devops/actions/workflows/cicd.yml)
 
-[Repositorio](https://github.com/khalidgamer21/analizando-ea2-tablets-devops) ·
-[Publicación en GitHub Pages](https://khalidgamer21.github.io/analizando-ea2-tablets-devops/)
+## Introducción
 
-Continuación de la Unidad 1 de Marlon Monterrosa. El proyecto reproduce la extracción
-de **80 referencias de tablets de Alkosto** mediante **BeautifulSoup**, valida los datos
-y prepara su análisis para la integración y el despliegue continuos.
+Aplicación web de Marlon Monterrosa Muñoz para continuar las evidencias de las
+Unidades 1 y 2. Permite explorar 80 referencias de tablets de Alkosto, combinar
+filtros de marca, disponibilidad y presupuesto, ordenar precios y descargar el CSV.
+El artículo central es la Redmi Pad 2 de 128 GB, SKU `6932554444525`.
 
-El artículo central es la **Redmi Pad 2 de 128 GB**, SKU `6932554444525`.
-La captura original corresponde al **27 de octubre de 2026**. No son precios de hoy.
+La captura corresponde al **27 de octubre de 2026**. BeautifulSoup reproduce la
+extracción desde los fragmentos HTML conservados con sus huellas SHA-256.
+La versión 3 incorpora pruebas del navegador y publicación condicionada a sus resultados.
 
-## Flujo DevOps
+[Aplicación publicada](https://khalidgamer21.github.io/analizando-ea2-tablets-devops/)
+· [Estado y versión](https://khalidgamer21.github.io/analizando-ea2-tablets-devops/health.json)
+· [GitHub Actions](https://github.com/khalidgamer21/analizando-ea2-tablets-devops/actions)
 
-1. Crear una rama `codex/...` desde `main` y guardar cambios con commits descriptivos.
-2. Hacer push y abrir una propuesta de cambio o pull request.
-3. GitHub Actions instala las dependencias, revisa el estilo y ejecuta las pruebas.
-4. Se exige al menos **85 % de cobertura**; las pruebas también comprueban las 80 fichas.
-5. Se construye la publicación y se comprueban el HTML, el CSV y el estado por HTTP.
-6. Al integrar un cambio válido en `main`, otro trabajo lo despliega en GitHub Pages.
-7. Se verifica que `health.json` publique los 80 registros y el SHA del cambio desplegado.
+## Instalación
 
-El trabajo `deploy` depende de `quality`. Un fallo impide generar y publicar una nueva
-versión. Las ramas y propuestas ejecutan CI; solo `main` realiza el despliegue.
-Las acciones se fijan a un SHA completo y los permisos de publicación se conceden
-únicamente al trabajo de despliegue. No hacen falta claves personales en el repositorio.
-
-La configuración está en [cicd.yml](.github/workflows/cicd.yml).
-El detalle de roles, evidencia y recuperación está en [docs/flujo_devops.md](docs/flujo_devops.md).
-El ejercicio realizado, con la regresión detectada, su reversión y el conflicto
-resuelto, está en [docs/ejercicio_recuperacion.md](docs/ejercicio_recuperacion.md).
-
-## Ejecutar las pruebas
+Requisitos para el análisis y la construcción: Python 3.12 y Git.
+Las pruebas web utilizan Node.js 24 y Chromium instalado por Playwright.
 
 ```bash
+git clone https://github.com/khalidgamer21/analizando-ea2-tablets-devops.git
+cd analizando-ea2-tablets-devops
 python -m venv .venv
-# Activar el entorno virtual según el sistema operativo.
-python -m pip install -r requirements-dev.txt
-python -m pip install -e .
-python -m ruff check .
-python -m pytest --cov=tablets_devops --cov-report=term-missing
 ```
 
-## Construir y consultar los resultados
+En Windows PowerShell, activar con `.venv\Scripts\Activate.ps1`.
+En Linux o macOS, usar `source .venv/bin/activate`.
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pip install -e .
+```
+
+## Uso
 
 ```bash
 python -m tablets_devops replay --output build/catalogo_tablets.csv
 python -m tablets_devops build --output build/site
-python scripts/smoke.py --directory build/site --expected-records 80
 python -m http.server 8000 --directory build/site
 ```
 
-Abrir `http://localhost:8000`. La página permite buscar referencias, filtrar por marca
-y disponibilidad, ordenar por precio y descargar el CSV completo.
+Abrir `http://localhost:8000`. El CSV usa UTF-8 con BOM, punto y coma como
+separador y coma decimal. Hay una fila por SKU y 15 columnas.
 
-## Organización
+Para ejecutar en Jupyter o Google Colab, abrir
+[Monterrosa_Marlon_Actividad_EA3.ipynb](notebooks/Monterrosa_Marlon_Actividad_EA3.ipynb).
+El cuaderno instala dependencias cuando es necesario, reproduce la extracción,
+ejecuta las pruebas de Python, construye la aplicación y genera el CSV.
 
-```text
-.github/workflows/cicd.yml  Pruebas, construcción, despliegue y comprobación HTTP
-src/tablets_devops/         Extracción, validación, análisis, publicación y comandos
-tests/                     Pruebas unitarias y de integración
-scripts/smoke.py            Comprobación HTTP local o del despliegue
-data/snapshot/              80 fragmentos HTML y registro de captura de EA1
-data/catalogo_tablets.csv   Datos de referencia de la Unidad 1
-docs/                      Flujo, criterios y registro de los ejercicios
+## Pruebas
+
+```bash
+python -m ruff check .
+python -m pytest --cov=tablets_devops --cov-report=term-missing
+python scripts/smoke.py --directory build/site --expected-records 80
+npm ci
+npx playwright install --with-deps chromium
+npm run test:web
 ```
 
-## Qué se comprueba
+Las pruebas web se ejecutan en Linux en GitHub Actions. Su servidor local utiliza
+`python3`; en Windows se puede iniciar el servidor con `python` en otra terminal y
+definir `$env:BASE_URL = 'http://localhost:8000/'` antes de ejecutar las pruebas.
 
-Los controles verifican identidad, precios positivos y moneda COP, unicidad del SKU,
-campos obligatorios, fechas con zona horaria y URL de origen. Las huellas SHA-256
-detectan cambios en la evidencia. Una prueba de regresión compara la extracción
-con el CSV de la Unidad 1. Los nombres de productos se escapan al generar HTML.
+La suite conserva los 32 casos Python y añade ocho casos de navegador. Se exige
+aprobar las pruebas y superar 85 % de cobertura del paquete Python.
 
-GitHub guarda resultados JUnit, cobertura y una vista previa como artefactos de cada
-ejecución. `health.json` publica la revisión y la fecha de construcción; los datos
-conservan su fecha de captura original. El control HTTP se realiza en cada despliegue.
+## Automatización
 
-## Recuperación
+El [workflow cicd.yml](.github/workflows/cicd.yml) contiene tres trabajos.
 
-Ante una regresión, corregir en la rama o ejecutar `git revert <SHA>` y volver a
-ejecutar las pruebas. La reversión agrega un commit sin borrar el historial.
-Una recuperación de una versión publicada se tramita mediante otra propuesta hacia
-`main`; al aprobarse las comprobaciones, el pipeline vuelve a desplegar.
+1. `quality` instala Python y las dependencias, ejecuta Ruff y pytest, reproduce las
+   fichas con BeautifulSoup, construye la aplicación y verifica sus recursos por HTTP.
+2. `web` recupera la misma construcción y prueba con Chromium la búsqueda por SKU,
+   los filtros combinados, el orden, los estados de error, el CSV y la vista móvil.
+3. `deploy` espera ambos resultados. Al ejecutarse sobre `main`, publica el artefacto
+   en GitHub Pages y comprueba los 80 registros y el SHA desplegado por HTTPS.
 
-## Procedencia de los datos
+Los eventos `push`, `pull_request` hacia `main` y `workflow_dispatch` inician el
+flujo. Los informes JUnit, cobertura, HTML del navegador y la construcción se
+guardan como artefactos. pip y npm utilizan caché. Playwright ejecuta dos casos
+en paralelo. La configuración cancela ejecuciones anteriores de una misma rama
+de desarrollo y mantiene secuenciales las publicaciones de `main`.
 
-`data/catalogo_tablets.csv` conserva los datos de la Unidad 1. `data/snapshot`
-incluye los fragmentos originales y su registro de captura con huellas SHA-256.
-Las páginas completas permanecen en el paquete de la Unidad 1; el repositorio
-publica únicamente los fragmentos necesarios para repetir el análisis.
+[Explicación de cada paso y comando](docs/github_actions_ea3.md)
 
-La metodología de scraping sigue siendo BeautifulSoup. La automatización usa la
-captura guardada para que las pruebas no dependan de la disponibilidad del comercio.
+## Despliegue
 
-## Trabajo Grupal
+El alojamiento real es GitHub Pages, configurado en **Settings → Pages → Source →
+GitHub Actions**. El entorno se llama `github-pages` y publica la carpeta `build/site`
+con `index.html` en la raíz. Las rutas de CSS, JavaScript y CSV son relativas para
+funcionar bajo el subdirectorio del repositorio.
 
-Marlon monterrosa Muñoz
-Yimy Antonio Mosquera Asprilla
-Rafael de Jesus González Ayala
+Las variables `PYTHON_VERSION`, `NODE_VERSION`, `EXPECTED_RECORDS` y `SITE_DIR`
+están declaradas en YAML. `GITHUB_SHA` identifica la revisión y `PAGE_URL` recibe
+la dirección devuelta por Pages. GitHub proporciona `GITHUB_TOKEN` temporalmente.
+El trabajo de publicación recibe `pages:write` e `id-token:write`.
+
+```bash
+python scripts/smoke.py --url https://khalidgamer21.github.io/analizando-ea2-tablets-devops/ --expected-records 80
+```
+
+Para publicar un cambio, crear una rama `codex/...`, guardar commits descriptivos,
+hacer push, abrir una propuesta hacia `main`, revisar los resultados e integrarla.
+Cada integración válida se despliega automáticamente.
+
+[Configuración, variables, comprobaciones y recuperación](docs/despliegue_ea3.md)
+
+## Organización del proyecto
+
+```text
+.github/workflows/cicd.yml       Flujo CI/CD comentado
+src/tablets_devops/              Extracción, validación, análisis y construcción
+src/tablets_devops/web/          JavaScript y estilos de la aplicación
+data/snapshot/                  Manifiesto y 80 fragmentos HTML de la Unidad 1
+data/catalogo_tablets.csv        CSV de referencia
+tests/                          Casos Python
+e2e/catalogo.spec.js             Ocho casos del navegador
+playwright.config.js            Entorno y reportes de las pruebas web
+notebooks/                      Jupyter de la evidencia
+docs/                           Automatización, despliegue y metodología
+scripts/smoke.py                 Comprobación HTTP local o de la nube
+```
+
+## Continuidad y metodología
+
+La [metodología documentada](docs/metodologia_ea3.md) conecta la comprensión del
+problema y la preparación de datos de CRISP-DM con las pruebas y el despliegue.
+Se conservan las etiquetas `ea1-base` y `v2.0.0`. La versión de esta evidencia es
+`v3.0.0`. Los roles de desarrollo, revisión y operación se representan de forma
+individual. El [ejercicio de recuperación de EA2](docs/ejercicio_recuperacion.md)
+permanece disponible en el historial.
